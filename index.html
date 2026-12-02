@@ -7,7 +7,7 @@
   <style>
     :root {
       --primary: #fe7201;
-      --primary-dark: #fe7201;
+      --primary-dark: #e06300;
       --bg: #f1f5f9;
       --card: #ffffff;
       --text: #0f172a;
@@ -48,7 +48,7 @@
     .score-input-row input[type="number"] { width: 84px; text-align: center; font-size: 1.3rem; font-weight: 800; padding: 8px 4px; }
     .id-check-label {
       display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 12px;
-      background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 8px;
+      background: #fff7ed; border: 1.5px solid #fed7aa; border-radius: 8px;
       cursor: pointer; font-weight: 700; font-size: 0.95rem; user-select: none;
     }
     .id-check-label input[type="checkbox"] {
@@ -68,7 +68,7 @@
     .submit-btn {
       background: var(--primary); color: #fff; border: none; border-radius: 12px;
       padding: 16px; font-size: 1.1rem; font-weight: 800; cursor: pointer; margin-top: 6px;
-      box-shadow: 0 4px 12px rgba(0, 51, 204, 0.3);
+      box-shadow: 0 4px 12px rgba(254, 114, 1, 0.3);
     }
     .submit-btn:disabled { background: #94a3b8; box-shadow: none; cursor: not-allowed; }
     .error-banner {
@@ -191,8 +191,7 @@
   </div>
 
   <script>
-    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW:
-    const SCRIPT_URL = ' = 'https://script.google.com/macros/s/AKfycbzZ3qMPUDg6nv38VWR-SK3MsPqI8AhglkcHHI_2Td5Gcu6GV6B8LNZ5XcZ4tYfXRkhvhg/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzZ3qMPUDg6nv38VWR-SK3MsPqI8AhglkcHHI_2Td5Gcu6GV6B8LNZ5XcZ4tYfXRkhvhg/exec';
 
     document.getElementById('date').valueAsDate = new Date();
 
