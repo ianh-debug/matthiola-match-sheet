@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Matthiola Match Sheet</title>
+  <style>
+    :root {
+      --primary: #0033cc;
+      --primary-dark: #002299;
+      --accent: #ff4500;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --success: #15803d;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; }
+    .container { max-width: 680px; margin: 0 auto; background: var(--card); border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow: hidden; }
+    header { background: linear-gradient(135deg, #001f80, #0033cc); color: #fff; padding: 20px 16px; text-align: center; }
+    header img { width: 88px; height: auto; background: #fff; border-radius: 14px; padding: 6px; box-shadow: 0 4px 10px rgba(0,0,0,0.25); }
+    header h1 { margin: 10px 0 4px; font-size: 1.5rem; letter-spacing: 0.5px; }
+    header p { margin: 0; font-size: 0.9rem; opacity: 0.9; }
+    form { padding: 20px 16px 28px; display: flex; flex-direction: column; gap: 18px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 520px) { .row-2 { grid-template-columns: 1fr; } }
+    label { display: block; font-weight: 700; font-size: 0.95rem; margin-bottom: 6px; color: var(--text); }
+    input[type="text"], input[type="date"], input[type="number"], textarea {
+      width: 100%; padding: 13px 14px; font-size: 16px; border: 2px solid var(--border);
+      border-radius: 10px; background: #fff; color: var(--text);
+    }
+    input:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    .loc-wrap { display: flex; gap: 8px; }
+    .quick-btn {
+      background: #e2e8f0; border: none; border-radius: 10px; padding: 0 14px;
+      font-weight: 700; color: var(--text); cursor: pointer; white-space: nowrap;
+    }
+    .score-box {
+      background: #f8fafc; border: 2px solid var(--border); border-radius: 12px; padding: 14px;
+    }
+    .score-grid { display: grid; grid-template-columns: 1fr 78px 24px 78px 1fr; align-items: center; gap: 8px; text-align: center; }
+    .score-grid input[type="number"] { text-align: center; font-size: 1.3rem; font-weight: 800; padding: 10px 4px; }
+    @media (max-width: 560px) {
+      .score-grid { grid-template-columns: 1fr 85px; text-align: left; }
+      .vs-sep { display: none; }
+    }
+    .sig-card { border: 2px solid var(--border); border-radius: 12px; padding: 12px; background: #fafafa; }
+    .sig-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .sig-header span { font-weight: 700; font-size: 0.95rem; }
+    .clear-btn {
+      background: #fee2e2; color: #b91c1c; border: none; border-radius: 8px;
+      padding: 6px 12px; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+    }
+    canvas {
+      width: 100%; height: 140px; background: #ffffff; border: 1.5px dashed #94a3b8;
+      border-radius: 8px; touch-action: none; display: block; cursor: crosshair;
+    }
+    .submit-btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 12px;
+      padding: 16px; font-size: 1.1rem; font-weight: 800; cursor: pointer; margin-top: 6px;
+      box-shadow: 0 4px 12px rgba(0, 51, 204, 0.3);
+    }
+    .submit-btn:disabled { background: #94a3b8; box-shadow: none; cursor: not-allowed; }
+    .status {
+      display: none; padding: 16px; border-radius: 12px; font-weight: 700; text-align: center; font-size: 1rem;
+    }
+    .status.success { display: block; background: #dcfce7; color: var(--success); border: 2px solid #86efac; }
+    .status.error { display: block; background: #fee2e2; color: #b91c1c; border: 2px solid #fca5a5; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <img src="badge.png" alt="Matthiola JFC Badge" />
+      <h1>MATTHIOLA MATCH SHEET</h1>
+      <p>Official Post-Match Submission</p>
+    </header>
+
+    <form id="matchForm">
+      <div class="row-2">
+        <div>
+          <label for="date">Match Date *</label>
+          <input type="date" id="date" required />
+        </div>
+        <div>
+          <label for="location">Location *</label>
+          <div class="loc-wrap">
+            <input type="text" id="location" placeholder="The Oaks" required />
+            <button type="button" class="quick-btn" onclick="document.getElementById('location').value='The Oaks'">Use The Oaks</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="score-box">
+        <label style="margin-bottom:10px;">Teams & Final Score *</label>
+        <div class="score-grid">
+          <input type="text" id="homeTeam" placeholder="Home Team (e.g. Matthiola)" required />
+          <input type="number" id="homeScore" min="0" max="99" placeholder="0" required />
+          <strong class="vs-sep">v</strong>
+          <input type="number" id="awayScore" min="0" max="99" placeholder="0" required />
+          <input type="text" id="awayTeam" placeholder="Away Team" required />
+        </div>
+      </div>
+
+      <div>
+        <label for="refName">Referee Name *</label>
+        <input type="text" id="refName" placeholder="Enter referee's full name" required />
+      </div>
+
+      <div>
+        <label for="refComments">Referee Comments</label>
+        <textarea id="refComments" rows="3" placeholder="Sportsmanship, cautions, pitch notes, or 'None'"></textarea>
+      </div>
+
+      <div class="sig-card">
+        <div class="sig-header">
+          <span>Home Manager Signature *</span>
+          <button type="button" class="clear-btn" onclick="pads.home.clear()">Clear</button>
+        </div>
+        <canvas id="sigHome"></canvas>
+      </div>
+
+      <div class="sig-card">
+        <div class="sig-header">
+          <span>Away Manager Signature *</span>
+          <button type="button" class="clear-btn" onclick="pads.away.clear()">Clear</button>
+        </div>
+        <canvas id="sigAway"></canvas>
+      </div>
+
+      <div class="sig-card">
+        <div class="sig-header">
+          <span>Referee Signature *</span>
+          <button type="button" class="clear-btn" onclick="pads.ref.clear()">Clear</button>
+        </div>
+        <canvas id="sigRef"></canvas>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">Submit Match Sheet</button>
+      <div id="statusBox" class="status"></div>
+    </form>
+  </div>
+
+  <script>
+    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW:
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzZ3qMPUDg6nv38VWR-SK3MsPqI8AhglkcHHI_2Td5Gcu6GV6B8LNZ5XcZ4tYfXRkhvhg/exec';
+
+    // Default date to today
+    document.getElementById('date').valueAsDate = new Date();
+
+    function setupSignaturePad(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+      let drawing = false;
+      let hasStrokes = false;
+
+      function resize() {
+        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width * ratio;
+        canvas.height = rect.height * ratio;
+        ctx.scale(ratio, ratio);
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#0f172a';
+      }
+      resize();
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const touch = e.touches ? e.touches[0] : e;
+        return { x: touch.clientX - rect.left, y: touch.clientY - rect.top };
+      }
+
+      function start(e) {
+        e.preventDefault();
+        drawing = true;
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+      }
+
+      function move(e) {
+        if (!drawing) return;
+        e.preventDefault();
+        hasStrokes = true;
+        const pos = getPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      }
+
+      function end() { drawing = false; }
+
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      canvas.addEventListener('touchend', end);
+
+      return {
+        isEmpty: () => !hasStrokes,
+        toDataURL: () => hasStrokes ? canvas.toDataURL('image/png') : '',
+        clear: () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          hasStrokes = false;
+        }
+      };
+    }
+
+    const pads = {
+      home: setupSignaturePad('sigHome'),
+      away: setupSignaturePad('sigAway'),
+      ref:  setupSignaturePad('sigRef')
+    };
+
+    document.getElementById('matchForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const statusBox = document.getElementById('statusBox');
+      const btn = document.getElementById('submitBtn');
+
+      if (pads.home.isEmpty() || pads.away.isEmpty() || pads.ref.isEmpty()) {
+        statusBox.className = 'status error';
+        statusBox.textContent = 'Please ensure Home, Away, and Referee signatures are all signed before submitting.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Submitting to Club Records...';
+      statusBox.style.display = 'none';
+
+      const payload = {
+        date: document.getElementById('date').value,
+        location: document.getElementById('location').value.trim() || 'The Oaks',
+        homeTeam: document.getElementById('homeTeam').value.trim(),
+        homeScore: document.getElementById('homeScore').value,
+        awayTeam: document.getElementById('awayTeam').value.trim(),
+        awayScore: document.getElementById('awayScore').value,
+        refName: document.getElementById('refName').value.trim(),
+        refComments: document.getElementById('refComments').value.trim(),
+        homeSignature: pads.home.toDataURL(),
+        awaySignature: pads.away.toDataURL(),
+        refSignature: pads.ref.toDataURL()
+      };
+
+      try {
+        // text/plain avoids CORS preflight issues with Google Apps Script
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+
+        if (result.status === 'success') {
+          statusBox.className = 'status success';
+          statusBox.textContent = 'Match sheet saved! Thank you.';
+          document.getElementById('matchForm').reset();
+          document.getElementById('date').valueAsDate = new Date();
+          pads.home.clear();
+          pads.away.clear();
+          pads.ref.clear();
+        } else {
+          throw new Error(result.message || 'Unknown error');
+        }
+      } catch (err) {
+        statusBox.className = 'status error';
+        statusBox.textContent = 'Submission failed. Check signal and try again (' + err.message + ')';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit Match Sheet';
+      }
+    });
+  </script>
+</body>
+</html>
