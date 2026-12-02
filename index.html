@@ -36,11 +36,23 @@
       font-weight: 700; color: var(--text); cursor: pointer; white-space: nowrap;
     }
     .score-box { background: #f8fafc; border: 2px solid var(--border); border-radius: 12px; padding: 14px; }
-    .score-grid { display: grid; grid-template-columns: 1fr 78px 24px 78px 1fr; align-items: center; gap: 8px; text-align: center; }
-    .score-grid input[type="number"] { text-align: center; font-size: 1.3rem; font-weight: 800; padding: 10px 4px; }
-    @media (max-width: 560px) {
-      .score-grid { grid-template-columns: 1fr 85px; text-align: left; }
-      .vs-sep { display: none; }
+    .teams-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 520px) { .teams-split { grid-template-columns: 1fr; } }
+    .team-panel {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 10px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .team-panel-title { font-size: 0.82rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--primary); }
+    .score-input-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .score-input-row span { font-weight: 700; font-size: 0.9rem; color: #475569; }
+    .score-input-row input[type="number"] { width: 84px; text-align: center; font-size: 1.3rem; font-weight: 800; padding: 8px 4px; }
+    .id-check-label {
+      display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 12px;
+      background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 8px;
+      cursor: pointer; font-weight: 700; font-size: 0.95rem; user-select: none;
+    }
+    .id-check-label input[type="checkbox"] {
+      width: 22px; height: 22px; accent-color: var(--primary); cursor: pointer; margin: 0; flex-shrink: 0;
     }
     .sig-card { border: 2px solid var(--border); border-radius: 12px; padding: 12px; background: #fafafa; }
     .sig-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
@@ -63,9 +75,7 @@
       display: none; padding: 14px; border-radius: 10px; font-weight: 700;
       text-align: center; background: #fee2e2; color: #b91c1c; border: 2px solid #fca5a5;
     }
-    .success-screen {
-      display: none; padding: 40px 24px; text-align: center;
-    }
+    .success-screen { display: none; padding: 40px 24px; text-align: center; }
     .success-icon {
       width: 68px; height: 68px; background: #dcfce7; color: var(--success);
       border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
@@ -112,13 +122,33 @@
       </div>
 
       <div class="score-box">
-        <label style="margin-bottom:10px;">Teams & Final Score *</label>
-        <div class="score-grid">
-          <input type="text" id="homeTeam" placeholder="Home Team (e.g. Matthiola)" required />
-          <input type="number" id="homeScore" min="0" max="99" placeholder="0" required />
-          <strong class="vs-sep">v</strong>
-          <input type="number" id="awayScore" min="0" max="99" placeholder="0" required />
-          <input type="text" id="awayTeam" placeholder="Away Team" required />
+        <label style="margin-bottom:10px;">Teams, Scores & ID Checks *</label>
+        <div class="teams-split">
+          <div class="team-panel">
+            <div class="team-panel-title">Home Team</div>
+            <input type="text" id="homeTeam" placeholder="e.g. Matthiola" required />
+            <div class="score-input-row">
+              <span>Home Score</span>
+              <input type="number" id="homeScore" min="0" max="99" placeholder="0" required />
+            </div>
+            <label class="id-check-label" for="homeIdChecked">
+              <input type="checkbox" id="homeIdChecked" required />
+              <span>ID Checked</span>
+            </label>
+          </div>
+
+          <div class="team-panel">
+            <div class="team-panel-title">Away Team</div>
+            <input type="text" id="awayTeam" placeholder="Away Team Name" required />
+            <div class="score-input-row">
+              <span>Away Score</span>
+              <input type="number" id="awayScore" min="0" max="99" placeholder="0" required />
+            </div>
+            <label class="id-check-label" for="awayIdChecked">
+              <input type="checkbox" id="awayIdChecked" required />
+              <span>ID Checked</span>
+            </label>
+          </div>
         </div>
       </div>
 
@@ -162,7 +192,7 @@
 
   <script>
     // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW:
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzZ3qMPUDg6nv38VWR-SK3MsPqI8AhglkcHHI_2Td5Gcu6GV6B8LNZ5XcZ4tYfXRkhvhg/exec';
+    const SCRIPT_URL = ' = 'https://script.google.com/macros/s/AKfycbzZ3qMPUDg6nv38VWR-SK3MsPqI8AhglkcHHI_2Td5Gcu6GV6B8LNZ5XcZ4tYfXRkhvhg/exec';
 
     document.getElementById('date').valueAsDate = new Date();
 
@@ -270,8 +300,10 @@
         location: document.getElementById('location').value.trim() || 'The Oaks',
         homeTeam: document.getElementById('homeTeam').value.trim(),
         homeScore: document.getElementById('homeScore').value,
+        homeIdChecked: document.getElementById('homeIdChecked').checked,
         awayTeam: document.getElementById('awayTeam').value.trim(),
         awayScore: document.getElementById('awayScore').value,
+        awayIdChecked: document.getElementById('awayIdChecked').checked,
         refName: document.getElementById('refName').value.trim(),
         refComments: document.getElementById('refComments').value.trim(),
         homeSignature: pads.home.toDataURL(),
