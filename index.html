@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Matthiola Match Sheet</title>
+  <link rel="icon" type="image/png" href="badge.png" />
+  <link rel="apple-touch-icon" href="badge.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#fe7201" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Match Sheet" />
   <style>
     :root {
       --primary: #fe7201;
@@ -22,30 +28,55 @@
     header h1 { margin: 10px 0 4px; font-size: 1.5rem; letter-spacing: 0.5px; }
     header p { margin: 0; font-size: 0.9rem; opacity: 0.9; }
     form { padding: 20px 16px 28px; display: flex; flex-direction: column; gap: 18px; }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 520px) { .row-2 { grid-template-columns: 1fr; } }
+
+    /* Fixed grid tracks with minmax(0, 1fr) so iOS date inputs cannot force column overflow */
+    .row-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: end; }
+    .row-2 > div { min-width: 0; }
+    @media (max-width: 560px) { .row-2 { grid-template-columns: minmax(0, 1fr); } }
+
     label { display: block; font-weight: 700; font-size: 0.95rem; margin-bottom: 6px; color: var(--text); }
     input[type="text"], input[type="date"], input[type="number"], textarea {
-      width: 100%; padding: 13px 14px; font-size: 16px; border: 2px solid var(--border);
-      border-radius: 10px; background: #fff; color: var(--text);
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      height: 48px;
+      padding: 10px 12px;
+      font-size: 16px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    textarea { height: auto; }
+    input[type="date"] {
+      line-height: 24px;
     }
     input:focus, textarea:focus { outline: none; border-color: var(--primary); }
-    .loc-wrap { display: flex; gap: 8px; }
+
+    .loc-wrap { display: flex; gap: 8px; width: 100%; min-width: 0; }
+    .loc-wrap input { flex: 1 1 auto; min-width: 0; }
     .quick-btn {
-      background: #e2e8f0; border: none; border-radius: 10px; padding: 0 14px;
-      font-weight: 700; color: var(--text); cursor: pointer; white-space: nowrap;
+      flex: 0 0 auto;
+      height: 48px;
+      background: #e2e8f0; border: none; border-radius: 10px; padding: 0 12px;
+      font-weight: 700; font-size: 0.85rem; color: var(--text); cursor: pointer; white-space: nowrap;
     }
+
     .score-box { background: #f8fafc; border: 2px solid var(--border); border-radius: 12px; padding: 14px; }
-    .teams-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 520px) { .teams-split { grid-template-columns: 1fr; } }
+    .teams-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+    @media (max-width: 520px) { .teams-split { grid-template-columns: minmax(0, 1fr); } }
     .team-panel {
       background: #fff; border: 1.5px solid var(--border); border-radius: 10px;
-      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0;
     }
     .team-panel-title { font-size: 0.82rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--primary); }
     .score-input-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .score-input-row span { font-weight: 700; font-size: 0.9rem; color: #475569; }
-    .score-input-row input[type="number"] { width: 84px; text-align: center; font-size: 1.3rem; font-weight: 800; padding: 8px 4px; }
+    .score-input-row input[type="number"] { width: 84px; text-align: center; font-size: 1.3rem; font-weight: 800; padding: 6px 4px; }
+
     .id-check-label {
       display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 12px;
       background: #fff7ed; border: 1.5px solid #fed7aa; border-radius: 8px;
@@ -54,6 +85,7 @@
     .id-check-label input[type="checkbox"] {
       width: 22px; height: 22px; accent-color: var(--primary); cursor: pointer; margin: 0; flex-shrink: 0;
     }
+
     .sig-card { border: 2px solid var(--border); border-radius: 12px; padding: 12px; background: #fafafa; }
     .sig-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .sig-header span { font-weight: 700; font-size: 0.95rem; }
@@ -66,11 +98,12 @@
       border-radius: 8px; touch-action: none; display: block; cursor: crosshair;
     }
     .submit-btn {
-      background: var(--primary); color: #fff; border: none; border-radius: 12px;
+      background-color: #fe7201; color: #ffffff; border: none; border-radius: 12px;
       padding: 16px; font-size: 1.1rem; font-weight: 800; cursor: pointer; margin-top: 6px;
       box-shadow: 0 4px 12px rgba(254, 114, 1, 0.3);
     }
-    .submit-btn:disabled { background: #94a3b8; box-shadow: none; cursor: not-allowed; }
+    .submit-btn:hover { background-color: #e06300; }
+    .submit-btn:disabled { background-color: #94a3b8; box-shadow: none; cursor: not-allowed; }
     .error-banner {
       display: none; padding: 14px; border-radius: 10px; font-weight: 700;
       text-align: center; background: #fee2e2; color: #b91c1c; border: 2px solid #fca5a5;
@@ -84,7 +117,7 @@
     .success-screen h2 { margin: 0 0 8px; color: var(--success); font-size: 1.6rem; }
     .success-screen p { margin: 0 0 24px; color: #334155; font-size: 1rem; line-height: 1.5; }
     .another-btn {
-      background: var(--primary); color: #fff; border: none; border-radius: 10px;
+      background-color: #fe7201; color: #ffffff; border: none; border-radius: 10px;
       padding: 14px 24px; font-size: 1rem; font-weight: 700; cursor: pointer;
     }
   </style>
@@ -299,41 +332,4 @@
         location: document.getElementById('location').value.trim() || 'The Oaks',
         homeTeam: document.getElementById('homeTeam').value.trim(),
         homeScore: document.getElementById('homeScore').value,
-        homeIdChecked: document.getElementById('homeIdChecked').checked,
-        awayTeam: document.getElementById('awayTeam').value.trim(),
-        awayScore: document.getElementById('awayScore').value,
-        awayIdChecked: document.getElementById('awayIdChecked').checked,
-        refName: document.getElementById('refName').value.trim(),
-        refComments: document.getElementById('refComments').value.trim(),
-        homeSignature: pads.home.toDataURL(),
-        awaySignature: pads.away.toDataURL(),
-        refSignature: pads.ref.toDataURL()
-      };
-
-      try {
-        const response = await fetch(SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        const result = await response.json();
-
-        if (result.status === 'success') {
-          document.getElementById('successSummary').textContent =
-            `${payload.homeTeam} ${payload.homeScore} - ${payload.awayScore} ${payload.awayTeam} (${payload.date}) has been saved to club records.`;
-          document.getElementById('matchForm').style.display = 'none';
-          document.getElementById('successScreen').style.display = 'block';
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        } else {
-          throw new Error(result.message || 'Server error');
-        }
-      } catch (err) {
-        showError('Submission failed: ' + err.message + '. Please check signal and try again.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Submit Match Sheet';
-      }
-    });
-  </script>
-</body>
-</html>
+        homeIdChecked: document.getElementById('homeIdChecked
