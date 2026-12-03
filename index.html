@@ -29,7 +29,6 @@
     header p { margin: 0; font-size: 0.9rem; opacity: 0.9; }
     form { padding: 20px 16px 28px; display: flex; flex-direction: column; gap: 18px; }
 
-    /* Fixed grid tracks with minmax(0, 1fr) so iOS date inputs cannot force column overflow */
     .row-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: end; }
     .row-2 > div { min-width: 0; }
     @media (max-width: 560px) { .row-2 { grid-template-columns: minmax(0, 1fr); } }
@@ -226,7 +225,27 @@
   <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzZ3qMPUDg6nv38VWR-SK3MsPqI8AhglkcHHI_2Td5Gcu6GV6B8LNZ5XcZ4tYfXRkhvhg/exec';
 
-    document.getElementById('date').valueAsDate = new Date();
+    const dateInput = document.getElementById('date');
+
+    function getLocalTodayString() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function setTodayIfEmpty() {
+      if (!dateInput.value) {
+        dateInput.value = getLocalTodayString();
+      }
+    }
+
+    // Populate today's date immediately, on DOM load, on mobile bfcache restore, and if focused while blank
+    dateInput.value = getLocalTodayString();
+    document.addEventListener('DOMContentLoaded', setTodayIfEmpty);
+    window.addEventListener('pageshow', setTodayIfEmpty);
+    dateInput.addEventListener('focus', setTodayIfEmpty);
 
     function setupSignaturePad(canvasId) {
       const canvas = document.getElementById(canvasId);
@@ -304,7 +323,7 @@
 
     function resetForNewMatch() {
       document.getElementById('matchForm').reset();
-      document.getElementById('date').valueAsDate = new Date();
+      dateInput.value = getLocalTodayString();
       document.getElementById('errorBox').style.display = 'none';
       document.getElementById('successScreen').style.display = 'none';
       document.getElementById('matchForm').style.display = 'flex';
@@ -328,8 +347,45 @@
       btn.textContent = 'Submitting Form...';
 
       const payload = {
-        date: document.getElementById('date').value,
+        date: dateInput.value,
         location: document.getElementById('location').value.trim() || 'The Oaks',
         homeTeam: document.getElementById('homeTeam').value.trim(),
         homeScore: document.getElementById('homeScore').value,
-        homeIdChecked: document.getElementById('homeIdChecked
+        homeIdChecked: document.getElementById('homeIdChecked').checked,
+        awayTeam: document.getElementById('awayTeam').value.trim(),
+        awayScore: document.getElementById('awayScore').value,
+        awayIdChecked: document.getElementById('awayIdChecked').checked,
+        refName: document.getElementById('refName').value.trim(),
+        refComments: document.getElementById('refComments').value.trim(),
+        homeSignature: pads.home.toDataURL(),
+        awaySignature: pads.away.toDataURL(),
+        refSignature: pads.ref.toDataURL()
+      };
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+
+        if (result.status === 'success') {
+          document.getElementById('successSummary').textContent =
+            `${payload.homeTeam} ${payload.homeScore} - ${payload.awayScore} ${payload.awayTeam} (${payload.date}) has been saved to club records.`;
+          document.getElementById('matchForm').style.display = 'none';
+          document.getElementById('successScreen').style.display = 'block';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          throw new Error(result.message || 'Server error');
+        }
+      } catch (err) {
+        showError('Submission failed: ' + err.message + '. Please check signal and try again.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit Match Sheet';
+      }
+    });
+  </script>
+</body>
+</html>
