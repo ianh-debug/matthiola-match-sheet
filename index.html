@@ -140,13 +140,50 @@
       width: 100%; height: 140px; background: #ffffff; border: 1.5px dashed #94a3b8;
       border-radius: 8px; touch-action: none; display: block; cursor: crosshair;
     }
+    .submit-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
     .submit-btn {
       background-color: #fe7201; color: #ffffff; border: none; border-radius: 12px;
       padding: 16px; font-size: 1.1rem; font-weight: 800; cursor: pointer; margin-top: 6px;
       box-shadow: 0 4px 12px rgba(254, 114, 1, 0.3);
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
     }
     .submit-btn:hover { background-color: #e06300; }
     .submit-btn:disabled { background-color: #94a3b8; box-shadow: none; cursor: not-allowed; }
+    .spinner {
+      display: none;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+    .submit-btn.is-submitting .spinner {
+      display: inline-block;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .submitting-status {
+      display: none;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: #fff7ed;
+      border: 1.5px solid #fed7aa;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .submitting-status.is-visible {
+      display: block;
+    }
     .error-banner {
       display: none; padding: 14px; border-radius: 10px; font-weight: 700;
       text-align: center; background: #fee2e2; color: #b91c1c; border: 2px solid #fca5a5;
@@ -308,7 +345,15 @@
         <canvas id="sigRef"></canvas>
       </div>
 
-      <button type="submit" class="submit-btn" id="submitBtn">Submit Match Sheet</button>
+      <div class="submit-wrap">
+        <button type="submit" class="submit-btn" id="submitBtn">
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="submitBtnText">Submit Match Sheet</span>
+        </button>
+        <div id="submittingStatus" class="submitting-status" role="status" aria-live="polite">
+          Generating PDF and saving match sheet... please keep this screen open.
+        </div>
+      </div>
     </form>
   </div>
 
@@ -321,6 +366,9 @@
     const cupPenaltiesGroup = document.getElementById('cupPenaltiesGroup');
     const homePensInput = document.getElementById('homePens');
     const awayPensInput = document.getElementById('awayPens');
+    const submitBtn = document.getElementById('submitBtn');
+    const submitBtnText = document.getElementById('submitBtnText');
+    const submittingStatus = document.getElementById('submittingStatus');
 
     function getLocalTodayString() {
       const now = new Date();
@@ -345,6 +393,13 @@
         homePensInput.value = '';
         awayPensInput.value = '';
       }
+    }
+
+    function setSubmittingState(isSubmitting) {
+      submitBtn.disabled = isSubmitting;
+      submitBtn.classList.toggle('is-submitting', isSubmitting);
+      submitBtnText.textContent = isSubmitting ? 'Submitting & Generating PDF...' : 'Submit Match Sheet';
+      submittingStatus.classList.toggle('is-visible', isSubmitting);
     }
 
     // Enforce only one of League or Cup can be ticked at once
@@ -448,6 +503,7 @@
       document.getElementById('matchForm').reset();
       dateInput.value = getLocalTodayString();
       syncCupPenaltiesVisibility();
+      setSubmittingState(false);
       document.getElementById('errorBox').style.display = 'none';
       document.getElementById('successScreen').style.display = 'none';
       document.getElementById('matchForm').style.display = 'flex';
@@ -460,7 +516,6 @@
     document.getElementById('matchForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       document.getElementById('errorBox').style.display = 'none';
-      const btn = document.getElementById('submitBtn');
 
       if (!isLeagueCheckbox.checked && !isCupCheckbox.checked) {
         showError('Please tick either League or Cup.');
@@ -477,8 +532,7 @@
         return;
       }
 
-      btn.disabled = true;
-      btn.textContent = 'Submitting Form...';
+      setSubmittingState(true);
 
       const payload = {
         date: dateInput.value,
@@ -524,8 +578,7 @@
       } catch (err) {
         showError('Submission failed: ' + err.message + '. Please check signal and try again.');
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'Submit Match Sheet';
+        setSubmittingState(false);
       }
     });
   </script>
