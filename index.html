@@ -64,6 +64,41 @@
       font-weight: 700; font-size: 0.85rem; color: var(--text); cursor: pointer; white-space: nowrap;
     }
 
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .check-pill {
+      display: flex; align-items: center; gap: 10px; margin: 0; padding: 12px 14px;
+      background: #f8fafc; border: 2px solid var(--border); border-radius: 10px;
+      cursor: pointer; font-weight: 700; font-size: 0.95rem; user-select: none;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .check-pill:has(input:checked) {
+      background: #fff7ed;
+      border-color: var(--primary);
+    }
+    .check-pill input[type="checkbox"] {
+      width: 22px; height: 22px; accent-color: var(--primary); cursor: pointer; margin: 0; flex-shrink: 0;
+    }
+
+    .cup-pens-box {
+      display: none;
+      background: #fff7ed;
+      border: 2px solid #fdba74;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .cup-pens-box .box-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+    }
+
     .score-box { background: #f8fafc; border: 2px solid var(--border); border-radius: 12px; padding: 14px; }
     .teams-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
     @media (max-width: 520px) { .teams-split { grid-template-columns: minmax(0, 1fr); } }
@@ -134,27 +169,7 @@
       <h2>Form Submitted</h2>
       <p id="successSummary">Your match sheet and signatures have been saved to the Matthiola club records.</p>
       <button type="button" class="another-btn" onclick="resetForNewMatch()">Submit Another Match Sheet</button>
-<!-- Fixture Type: League or Cup -->
-<div class="field-group">
-  <label>Fixture Type</label>
-  <div class="checkbox-row">
-    <label><input type="checkbox" id="isLeague" name="isLeague"> League</label>
-    <label><input type="checkbox" id="isCup" name="isCup"> Cup</label>
-  </div>
-</div>
-
-<!-- Conditional Penalties (only shown when Cup is ticked) -->
-<div class="field-group" id="cupPenaltiesGroup" style="display: none;">
-  <label>Cup Penalties</label>
-  <div class="penalties-grid">
-    <div>
-      <label for="homePens">Home Penalties</label>
-      <input type="number" id="homePens" name="homePens" min="0" step="1" placeholder="0">
     </div>
-    <div>
-      <label for="awayPens">Away Penalties</label>
-      <input type="number" id="awayPens" name="awayPens" min="0" step="1" placeholder="0">
-</div>
 
     <form id="matchForm">
       <div id="errorBox" class="error-banner"></div>
@@ -167,262 +182,3 @@
         <div>
           <label for="location">Location *</label>
           <div class="loc-wrap">
-            <input type="text" id="location" placeholder="The Oaks" required />
-            <button type="button" class="quick-btn" onclick="document.getElementById('location').value='The Oaks'">Use The Oaks</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="score-box">
-        <label style="margin-bottom:10px;">Teams, Scores & ID Checks *</label>
-        <div class="teams-split">
-          <div class="team-panel">
-            <div class="team-panel-title">Home Team</div>
-            <input type="text" id="homeTeam" placeholder="e.g. Matthiola" required />
-            <div class="score-input-row">
-              <span>Home Score</span>
-              <input type="number" id="homeScore" min="0" max="99" placeholder="0" required />
-            </div>
-            <label class="id-check-label" for="homeIdChecked">
-              <input type="checkbox" id="homeIdChecked" />
-              <span>ID Checked</span>
-            </label>
-          </div>
-
-          <div class="team-panel">
-            <div class="team-panel-title">Away Team</div>
-            <input type="text" id="awayTeam" placeholder="Away Team Name" required />
-            <div class="score-input-row">
-              <span>Away Score</span>
-              <input type="number" id="awayScore" min="0" max="99" placeholder="0" required />
-            </div>
-            <label class="id-check-label" for="awayIdChecked">
-              <input type="checkbox" id="awayIdChecked" />
-              <span>ID Checked</span>
-            </label>
-          </div>
-        </div>
-      </div>
-
-      <div>
-        <label for="refName">Referee Name *</label>
-        <input type="text" id="refName" placeholder="Enter referee's full name" required />
-      </div>
-
-      <div>
-        <label for="refComments">Referee Comments</label>
-        <textarea id="refComments" rows="3" placeholder="Sportsmanship, cautions, pitch notes, or 'None'"></textarea>
-      </div>
-
-      <div class="sig-card">
-        <div class="sig-header">
-          <span>Home Manager Signature *</span>
-          <button type="button" class="clear-btn" onclick="pads.home.clear()">Clear</button>
-        </div>
-        <canvas id="sigHome"></canvas>
-      </div>
-
-      <div class="sig-card">
-        <div class="sig-header">
-          <span>Away Manager Signature *</span>
-          <button type="button" class="clear-btn" onclick="pads.away.clear()">Clear</button>
-        </div>
-        <canvas id="sigAway"></canvas>
-      </div>
-
-      <div class="sig-card">
-        <div class="sig-header">
-          <span>Referee Signature *</span>
-          <button type="button" class="clear-btn" onclick="pads.ref.clear()">Clear</button>
-        </div>
-        <canvas id="sigRef"></canvas>
-      </div>
-
-      <button type="submit" class="submit-btn" id="submitBtn">Submit Match Sheet</button>
-    </form>
-</div>
-
-  <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyUA0sXjF7Q6hu14c9EH7VNzz9JZrSY927wgxj5LUQFMPSFDNya0PIB62S-k01mrSsRgA/exec';
-
-    const dateInput = document.getElementById('date');
-
-    function getLocalTodayString() {
-      const now = new Date();
-      const year = now.getFullYear();
-      const month = String(now.getMonth() + 1).padStart(2, '0');
-      const day = String(now.getDate()).padStart(2, '0');
-      return `${year}-${month}-${day}`;
-    }
-
-    function setTodayIfEmpty() {
-      if (!dateInput.value) {
-        dateInput.value = getLocalTodayString();
-      }
-    }
-
-    // Populate today's date immediately, on DOM load, on mobile bfcache restore, and if focused while blank
-    dateInput.value = getLocalTodayString();
-    document.addEventListener('DOMContentLoaded', setTodayIfEmpty);
-    window.addEventListener('pageshow', setTodayIfEmpty);
-    dateInput.addEventListener('focus', setTodayIfEmpty);
-
-    function setupSignaturePad(canvasId) {
-      const canvas = document.getElementById(canvasId);
-      const ctx = canvas.getContext('2d');
-      let drawing = false;
-      let hasStrokes = false;
-
-      function resize() {
-        const ratio = Math.max(window.devicePixelRatio || 1, 1);
-        const rect = canvas.getBoundingClientRect();
-        canvas.width = rect.width * ratio;
-        canvas.height = rect.height * ratio;
-        ctx.scale(ratio, ratio);
-        ctx.lineWidth = 2.5;
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = '#0f172a';
-      }
-      resize();
-
-      function getPos(e) {
-        const rect = canvas.getBoundingClientRect();
-        const touch = e.touches ? e.touches[0] : e;
-        return { x: touch.clientX - rect.left, y: touch.clientY - rect.top };
-      }
-
-      function start(e) {
-        e.preventDefault();
-        drawing = true;
-        const pos = getPos(e);
-        ctx.beginPath();
-        ctx.moveTo(pos.x, pos.y);
-      }
-
-      function move(e) {
-        if (!drawing) return;
-        e.preventDefault();
-        hasStrokes = true;
-        const pos = getPos(e);
-        ctx.lineTo(pos.x, pos.y);
-        ctx.stroke();
-      }
-
-      function end() { drawing = false; }
-
-      canvas.addEventListener('mousedown', start);
-      canvas.addEventListener('mousemove', move);
-      window.addEventListener('mouseup', end);
-      canvas.addEventListener('touchstart', start, { passive: false });
-      canvas.addEventListener('touchmove', move, { passive: false });
-      canvas.addEventListener('touchend', end);
-
-      return {
-        isEmpty: () => !hasStrokes,
-        toDataURL: () => hasStrokes ? canvas.toDataURL('image/png') : '',
-        clear: () => {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          hasStrokes = false;
-        },
-        resize
-      };
-    }
-
-    const pads = {
-      home: setupSignaturePad('sigHome'),
-      away: setupSignaturePad('sigAway'),
-      ref:  setupSignaturePad('sigRef')
-    };
-
-    function showError(msg) {
-      const box = document.getElementById('errorBox');
-      box.textContent = msg;
-      box.style.display = 'block';
-      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    function resetForNewMatch() {
-      document.getElementById('matchForm').reset();
-      dateInput.value = getLocalTodayString();
-      document.getElementById('errorBox').style.display = 'none';
-      document.getElementById('successScreen').style.display = 'none';
-      document.getElementById('matchForm').style.display = 'flex';
-      pads.home.resize();
-      pads.away.resize();
-      pads.ref.resize();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    document.getElementById('matchForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      document.getElementById('errorBox').style.display = 'none';
-      const btn = document.getElementById('submitBtn');
-
-      if (pads.home.isEmpty() || pads.away.isEmpty() || pads.ref.isEmpty()) {
-        showError('Please make sure Home, Away, and Referee have all signed before submitting.');
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'Submitting Form...';
-
-      const payload = {
-        date: dateInput.value,
-        location: document.getElementById('location').value.trim() || 'The Oaks',
-        homeTeam: document.getElementById('homeTeam').value.trim(),
-        homeScore: document.getElementById('homeScore').value,
-        homeIdChecked: document.getElementById('homeIdChecked').checked,
-        awayTeam: document.getElementById('awayTeam').value.trim(),
-        awayScore: document.getElementById('awayScore').value,
-        awayIdChecked: document.getElementById('awayIdChecked').checked,
-        refName: document.getElementById('refName').value.trim(),
-        refComments: document.getElementById('refComments').value.trim(),
-        homeSignature: pads.home.toDataURL(),
-        awaySignature: pads.away.toDataURL(),
-        refSignature: pads.ref.toDataURL()
-      };
-
-      try {
-        const response = await fetch(SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        const result = await response.json();
-
-        if (result.status === 'success') {
-          document.getElementById('successSummary').textContent =
-            `${payload.homeTeam} ${payload.homeScore} - ${payload.awayScore} ${payload.awayTeam} (${payload.date}) has been saved to club records.`;
-          document.getElementById('matchForm').style.display = 'none';
-          document.getElementById('successScreen').style.display = 'block';
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        } else {
-          throw new Error(result.message || 'Server error');
-        }
-      } catch (err) {
-        showError('Submission failed: ' + err.message + '. Please check signal and try again.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Submit Match Sheet';
-      }
-    });
-  </script>
-</body>
-</html>
-</div>
-
-<!-- Ref Paid -->
-<div class="field-group">
-  <label><input type="checkbox" id="refPaid" name="refPaid"> Referee Paid</label>
-</div>
-
-<!-- Manager Names -->
-<div class="field-group">
-  <label for="homeManager">Home Manager Name</label>
-  <input type="text" id="homeManager" name="homeManager" placeholder="Home manager name">
-</div>
-
-<div class="field-group">
-  <label for="awayManager">Away Manager Name</label>
-  <input type="text" id="awayManager" name="awayManager" placeholder="Away manager name">
-</div>
