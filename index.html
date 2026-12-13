@@ -111,12 +111,21 @@
     .score-input-row span { font-weight: 700; font-size: 0.9rem; color: #475569; }
     .score-input-row input[type="number"] { width: 84px; text-align: center; font-size: 1.3rem; font-weight: 800; padding: 6px 4px; }
 
-    .id-check-label {
+    .opp-checks-box {
+      background: #fff7ed;
+      border: 1.5px solid #fed7aa;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .opp-check-row {
       display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 12px;
-      background: #fff7ed; border: 1.5px solid #fed7aa; border-radius: 8px;
+      background: #ffffff; border: 1.5px solid #fdba74; border-radius: 8px;
       cursor: pointer; font-weight: 700; font-size: 0.95rem; user-select: none;
     }
-    .id-check-label input[type="checkbox"] {
+    .opp-check-row input[type="checkbox"] {
       width: 22px; height: 22px; accent-color: var(--primary); cursor: pointer; margin: 0; flex-shrink: 0;
     }
 
@@ -188,9 +197,9 @@
         </div>
       </div>
 
-      <!-- Fixture Type: League or Cup -->
+      <!-- Fixture Type: League or Cup (mutually exclusive) -->
       <div>
-        <label>Fixture Type *</label>
+        <label>Fixture Type (Select One) *</label>
         <div class="checkbox-grid">
           <label class="check-pill" for="isLeague">
             <input type="checkbox" id="isLeague" name="isLeague" />
@@ -203,9 +212,9 @@
         </div>
       </div>
 
-      <!-- Teams, Scores, Manager Names & ID Checks -->
+      <!-- Teams, Managers & Scores -->
       <div class="score-box">
-        <label style="margin-bottom:10px;">Teams, Managers, Scores & ID Checks *</label>
+        <label style="margin-bottom:10px;">Teams, Managers & Scores *</label>
         <div class="teams-split">
           <div class="team-panel">
             <div class="team-panel-title">Home Team</div>
@@ -215,10 +224,6 @@
               <span>Home Score</span>
               <input type="number" id="homeScore" min="0" max="99" placeholder="0" required />
             </div>
-            <label class="id-check-label" for="homeIdChecked">
-              <input type="checkbox" id="homeIdChecked" />
-              <span>ID Checked</span>
-            </label>
           </div>
 
           <div class="team-panel">
@@ -229,12 +234,20 @@
               <span>Away Score</span>
               <input type="number" id="awayScore" min="0" max="99" placeholder="0" required />
             </div>
-            <label class="id-check-label" for="awayIdChecked">
-              <input type="checkbox" id="awayIdChecked" />
-              <span>ID Checked</span>
-            </label>
           </div>
         </div>
+      </div>
+
+      <!-- Opposition Checks -->
+      <div class="opp-checks-box">
+        <label class="opp-check-row" for="oppositionIdCheck">
+          <input type="checkbox" id="oppositionIdCheck" name="oppositionIdCheck" />
+          <span>Opposition ID Check completed</span>
+        </label>
+        <label class="opp-check-row" for="oppositionMatchSheet">
+          <input type="checkbox" id="oppositionMatchSheet" name="oppositionMatchSheet" />
+          <span>Opposition have match sheet</span>
+        </label>
       </div>
 
       <!-- Conditional Cup Penalties (required when Cup is ticked) -->
@@ -334,7 +347,21 @@
       }
     }
 
-    isCupCheckbox.addEventListener('change', syncCupPenaltiesVisibility);
+    // Enforce only one of League or Cup can be ticked at once
+    isLeagueCheckbox.addEventListener('change', () => {
+      if (isLeagueCheckbox.checked) {
+        isCupCheckbox.checked = false;
+      }
+      syncCupPenaltiesVisibility();
+    });
+
+    isCupCheckbox.addEventListener('change', () => {
+      if (isCupCheckbox.checked) {
+        isLeagueCheckbox.checked = false;
+      }
+      syncCupPenaltiesVisibility();
+    });
+
     syncCupPenaltiesVisibility();
 
     // Populate today's date immediately, on DOM load, on mobile bfcache restore, and if focused while blank
@@ -436,7 +463,7 @@
       const btn = document.getElementById('submitBtn');
 
       if (!isLeagueCheckbox.checked && !isCupCheckbox.checked) {
-        showError('Please tick whether this fixture is a League or Cup match.');
+        showError('Please tick either League or Cup.');
         return;
       }
 
@@ -456,16 +483,17 @@
       const payload = {
         date: dateInput.value,
         location: document.getElementById('location').value.trim() || 'The Oaks',
+        fixtureType: isCupCheckbox.checked ? 'Cup' : 'League',
         isLeague: isLeagueCheckbox.checked,
         isCup: isCupCheckbox.checked,
         homeTeam: document.getElementById('homeTeam').value.trim(),
         homeManager: document.getElementById('homeManager').value.trim(),
         homeScore: document.getElementById('homeScore').value,
-        homeIdChecked: document.getElementById('homeIdChecked').checked,
         awayTeam: document.getElementById('awayTeam').value.trim(),
         awayManager: document.getElementById('awayManager').value.trim(),
         awayScore: document.getElementById('awayScore').value,
-        awayIdChecked: document.getElementById('awayIdChecked').checked,
+        oppositionIdCheck: document.getElementById('oppositionIdCheck').checked,
+        oppositionMatchSheet: document.getElementById('oppositionMatchSheet').checked,
         homePens: isCupCheckbox.checked ? homePensInput.value : '',
         awayPens: isCupCheckbox.checked ? awayPensInput.value : '',
         refName: document.getElementById('refName').value.trim(),
