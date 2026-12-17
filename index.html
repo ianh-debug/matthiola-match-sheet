@@ -202,6 +202,14 @@
           <label for="refComments">Referee Comments</label>
           <textarea id="refComments" rows="3" placeholder="Sportsmanship, cautions, pitch notes, or 'None'"></textarea>
         </div>
+
+        <div>
+          <div class="sig-header">
+            <span>Referee Signature *</span>
+            <button type="button" class="clear-btn" onclick="pads.ref.clear()">Clear</button>
+          </div>
+          <canvas id="sigRef"></canvas>
+        </div>
       </div>
 
       <h2 class="section">Signatures</h2>
@@ -219,14 +227,6 @@
           <button type="button" class="clear-btn" onclick="pads.away.clear()">Clear</button>
         </div>
         <canvas id="sigAway"></canvas>
-      </div>
-
-      <div class="sig-card">
-        <div class="sig-header">
-          <span>Referee Signature *</span>
-          <button type="button" class="clear-btn" onclick="pads.ref.clear()">Clear</button>
-        </div>
-        <canvas id="sigRef"></canvas>
       </div>
 
       <div class="submit-wrap">
@@ -326,18 +326,33 @@
       const ctx = canvas.getContext('2d');
       let drawing = false;
       let hasStrokes = false;
+      let lastWidth = 0;
 
-      function resize() {
-        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      // keep = true redraws the existing signature (used when the screen rotates)
+      function resize(keep) {
         const rect = canvas.getBoundingClientRect();
+        if (!rect.width) return; // form is hidden
+        const saved = keep && hasStrokes ? canvas.toDataURL() : null;
+        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+        lastWidth = rect.width;
         canvas.width = rect.width * ratio;
         canvas.height = rect.height * ratio;
         ctx.scale(ratio, ratio);
         ctx.lineWidth = 2.5;
         ctx.lineCap = 'round';
         ctx.strokeStyle = '#0f172a';
+        hasStrokes = Boolean(saved);
+        if (saved) {
+          const img = new Image();
+          img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
+          img.src = saved;
+        }
       }
       resize();
+
+      window.addEventListener('resize', () => {
+        if (canvas.getBoundingClientRect().width !== lastWidth) resize(true);
+      });
 
       function getPos(e) {
         const rect = canvas.getBoundingClientRect();
