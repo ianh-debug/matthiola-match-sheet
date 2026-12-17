@@ -2,214 +2,85 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Matthiola Match Sheet</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MATTHIOLA MATCH SHEET</title>
   <link rel="icon" type="image/png" href="badge.png" />
   <link rel="apple-touch-icon" href="badge.png" />
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#fe7201" />
+  <meta name="theme-color" content="#000000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Match Sheet" />
   <style>
-    :root {
-      --primary: #fe7201;
-      --primary-dark: #e06300;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --border: #cbd5e1;
-      --success: #15803d;
-    }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; }
-    .container { max-width: 680px; margin: 0 auto; background: var(--card); border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow: hidden; }
-    header { background: #fe7201; color: #fff; padding: 20px 16px; text-align: center; }
-    header img { width: 88px; height: auto; background: #fff; border-radius: 14px; padding: 6px; box-shadow: 0 4px 10px rgba(0,0,0,0.25); }
-    header h1 { margin: 10px 0 4px; font-size: 1.5rem; letter-spacing: 0.5px; }
-    header p { margin: 0; font-size: 0.9rem; opacity: 0.9; }
-    form { padding: 20px 16px 28px; display: flex; flex-direction: column; gap: 18px; }
-
-    .row-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: end; }
-    .row-2 > div { min-width: 0; }
-    @media (max-width: 560px) { .row-2 { grid-template-columns: minmax(0, 1fr); } }
-
-    label { display: block; font-weight: 700; font-size: 0.95rem; margin-bottom: 6px; color: var(--text); }
-    input[type="text"], input[type="date"], input[type="number"], textarea {
-      display: block;
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
-      height: 48px;
-      padding: 10px 12px;
-      font-size: 16px;
-      border: 2px solid var(--border);
-      border-radius: 10px;
-      background: #fff;
-      color: var(--text);
-      -webkit-appearance: none;
-      appearance: none;
-    }
-    textarea { height: auto; }
-    input[type="date"] {
-      line-height: 24px;
-    }
-    input:focus, textarea:focus { outline: none; border-color: var(--primary); }
-
-    .loc-wrap { display: flex; gap: 8px; width: 100%; min-width: 0; }
-    .loc-wrap input { flex: 1 1 auto; min-width: 0; }
-    .quick-btn {
-      flex: 0 0 auto;
-      height: 48px;
-      background: #e2e8f0; border: none; border-radius: 10px; padding: 0 12px;
-      font-weight: 700; font-size: 0.85rem; color: var(--text); cursor: pointer; white-space: nowrap;
-    }
-
-    .checkbox-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .check-pill {
-      display: flex; align-items: center; gap: 10px; margin: 0; padding: 12px 14px;
-      background: #f8fafc; border: 2px solid var(--border); border-radius: 10px;
-      cursor: pointer; font-weight: 700; font-size: 0.95rem; user-select: none;
-      transition: border-color 0.15s, background-color 0.15s;
-    }
-    .check-pill:has(input:checked) {
-      background: #fff7ed;
-      border-color: var(--primary);
-    }
-    .check-pill input[type="checkbox"] {
-      width: 22px; height: 22px; accent-color: var(--primary); cursor: pointer; margin: 0; flex-shrink: 0;
-    }
-
-    .cup-pens-box {
-      display: none;
-      background: #fff7ed;
-      border: 2px solid #fdba74;
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .cup-pens-box .box-title {
-      font-size: 0.85rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--primary-dark);
-      margin-bottom: 10px;
-    }
-
-    .score-box { background: #f8fafc; border: 2px solid var(--border); border-radius: 12px; padding: 14px; }
-    .teams-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
-    @media (max-width: 520px) { .teams-split { grid-template-columns: minmax(0, 1fr); } }
-    .team-panel {
-      background: #fff; border: 1.5px solid var(--border); border-radius: 10px;
-      padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0;
-    }
-    .team-panel-title { font-size: 0.82rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--primary); }
-    .score-input-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .score-input-row span { font-weight: 700; font-size: 0.9rem; color: #475569; }
-    .score-input-row input[type="number"] { width: 84px; text-align: center; font-size: 1.3rem; font-weight: 800; padding: 6px 4px; }
-
-    .opp-checks-box {
-      background: #fff7ed;
-      border: 1.5px solid #fed7aa;
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .opp-check-row {
-      display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 12px;
-      background: #ffffff; border: 1.5px solid #fdba74; border-radius: 8px;
-      cursor: pointer; font-weight: 700; font-size: 0.95rem; user-select: none;
-    }
-    .opp-check-row input[type="checkbox"] {
-      width: 22px; height: 22px; accent-color: var(--primary); cursor: pointer; margin: 0; flex-shrink: 0;
-    }
-
-    .sig-card { border: 2px solid var(--border); border-radius: 12px; padding: 12px; background: #fafafa; }
-    .sig-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .sig-header span { font-weight: 700; font-size: 0.95rem; }
-    .clear-btn {
-      background: #fee2e2; color: #b91c1c; border: none; border-radius: 8px;
-      padding: 6px 12px; font-weight: 700; font-size: 0.85rem; cursor: pointer;
-    }
-    canvas {
-      width: 100%; height: 140px; background: #ffffff; border: 1.5px dashed #94a3b8;
-      border-radius: 8px; touch-action: none; display: block; cursor: crosshair;
-    }
-    .submit-wrap {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .submit-btn {
-      background-color: #fe7201; color: #ffffff; border: none; border-radius: 12px;
-      padding: 16px; font-size: 1.1rem; font-weight: 800; cursor: pointer; margin-top: 6px;
-      box-shadow: 0 4px 12px rgba(254, 114, 1, 0.3);
-      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-    }
-    .submit-btn:hover { background-color: #e06300; }
-    .submit-btn:disabled { background-color: #94a3b8; box-shadow: none; cursor: not-allowed; }
-    .spinner {
-      display: none;
-      width: 20px;
-      height: 20px;
-      border: 3px solid rgba(255, 255, 255, 0.35);
-      border-top-color: #ffffff;
-      border-radius: 50%;
-      animation: spin 0.75s linear infinite;
-      flex-shrink: 0;
-    }
-    .submit-btn.is-submitting .spinner {
-      display: inline-block;
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    .submitting-status {
-      display: none;
-      text-align: center;
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-      background: #fff7ed;
-      border: 1.5px solid #fed7aa;
-      border-radius: 10px;
-      padding: 10px 12px;
-    }
-    .submitting-status.is-visible {
-      display: block;
-    }
-    .error-banner {
-      display: none; padding: 14px; border-radius: 10px; font-weight: 700;
-      text-align: center; background: #fee2e2; color: #b91c1c; border: 2px solid #fca5a5;
-    }
-    .success-screen { display: none; padding: 40px 24px; text-align: center; }
-    .success-icon {
-      width: 68px; height: 68px; background: #dcfce7; color: var(--success);
-      border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-      font-size: 36px; font-weight: 900; margin-bottom: 16px;
-    }
-    .success-screen h2 { margin: 0 0 8px; color: var(--success); font-size: 1.6rem; }
-    .success-screen p { margin: 0 0 24px; color: #334155; font-size: 1rem; line-height: 1.5; }
-    .another-btn {
-      background-color: #fe7201; color: #ffffff; border: none; border-radius: 10px;
-      padding: 14px 24px; font-size: 1rem; font-weight: 700; cursor: pointer;
-    }
+    :root { --primary:#fe7201; --ink:#17202e; --black:#000000; --muted:#5b6575; --line:#000000; --bg:#000000; --panel:#eef0f3; --card:#fff; --tint:#fff4ea; }
+    * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--ink); padding:0 0 12px; }
+    header { width:100%; background:var(--primary); border-bottom:6px solid var(--black); }
+    .header-inner { max-width:640px; margin:0 auto; display:flex; align-items:center; gap:14px; padding:18px 16px; }
+    header img { width:64px; border-radius:10px; flex:none; }
+    header h1 { margin:0 0 2px; font-size:1.35rem; line-height:1.2; color:var(--black); }
+    header p { margin:0; font-size:.9rem; font-weight:600; color:var(--black); }
+    .container { max-width:640px; margin:12px auto 0; background:var(--card); border:2px solid var(--black); border-radius:14px; overflow:hidden; box-shadow:0 2px 12px rgba(0,0,0,.35); }
+    form { display:flex; flex-direction:column; gap:16px; padding:18px 16px 28px; }
+    h2.section { margin:14px 0 -4px; padding-top:18px; border-top:1.5px solid var(--black); font-size:1.1rem; color:var(--black); }
+    h2.section.first-section { margin-top:0; padding-top:0; border-top:0; }
+    .row-2,.teams-split,.checkbox-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:end; }
+    @media (max-width:520px) { .row-2,.teams-split { grid-template-columns:minmax(0,1fr); } }
+    label,.label { display:block; font-weight:600; font-size:.9rem; margin-bottom:6px; color:var(--black); }
+    input[type=text],input[type=date],input[type=number],textarea { display:block; width:100%; min-width:0; height:48px; padding:10px 12px; font-size:16px; color:var(--ink); background:#fff; border:1.5px solid var(--black); border-radius:10px; -webkit-appearance:none; appearance:none; }
+    textarea { height:auto; min-height:104px; padding:12px 14px; border-radius:10px; border-color:var(--black); resize:vertical; }
+    input[type=date] { line-height:24px; }
+    input:focus,textarea:focus,button:focus-visible { outline:3px solid var(--black); outline-offset:1px; }
+    button { cursor:pointer; color:var(--black); }
+    .loc-wrap { display:flex; gap:8px; }
+    .quick-btn { flex:none; padding:0 12px; font-weight:600; background:var(--panel); border:1.5px solid var(--black); border-radius:8px; }
+    .section-card { display:flex; flex-direction:column; gap:14px; background:#f8fafc; border:1.5px solid var(--black); border-radius:12px; padding:14px; }
+    .check-pill,.opp-check-row { display:flex; align-items:center; gap:10px; margin:0; min-height:48px; padding:10px 14px; background:#fff; border:1.5px solid var(--black); border-radius:8px; cursor:pointer; user-select:none; }
+    .check-pill:has(input:checked),.opp-check-row:has(input:checked) { background:var(--tint); border-color:var(--black); box-shadow:inset 0 0 0 1px var(--black); }
+    input[type=checkbox] { width:22px; height:22px; margin:0; flex:none; accent-color:var(--black); }
+    .team-panel { display:flex; flex-direction:column; gap:10px; min-width:0; padding:12px; background:var(--panel); border-radius:10px; border:1.5px solid var(--black); }
+    .team-panel-title { font-weight:700; color:var(--black); }
+    .score-input-row { display:flex; align-items:center; justify-content:center; gap:8px; font-weight:600; color:var(--black); }
+    .stepper-wrap { display:flex; align-items:center; justify-content:center; gap:8px; }
+    .step-btn { width:52px; height:52px; border:1.5px solid var(--black); border-radius:50%; background:#fff; color:var(--black); font-size:1.5rem; font-weight:800; line-height:1; display:inline-flex; align-items:center; justify-content:center; user-select:none; touch-action:manipulation; }
+    .step-btn:active { background:#e5e7eb; }
+    .score-input-row input[type=number] { width:68px; height:60px; text-align:center; font-size:1.9rem; font-weight:800; padding:4px; -moz-appearance:textfield; }
+    .score-input-row input[type=number]::-webkit-outer-spin-button,
+    .score-input-row input[type=number]::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+    .opp-checks-box { display:flex; flex-direction:column; gap:8px; }
+    .cup-pens-box { display:none; background:var(--tint); border:1.5px solid var(--black); border-radius:10px; padding:14px; }
+    .box-title { font-weight:700; margin-bottom:10px; color:var(--black); }
+    .sig-card { background:#f8fafc; border:1.5px solid var(--black); border-radius:12px; padding:12px 14px 14px; }
+    .sig-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-weight:700; font-size:.95rem; color:var(--black); }
+    .clear-btn { background:#fee2e2; color:#dc2626; border:1.5px solid var(--black); border-radius:8px; padding:6px 14px; font-size:.85rem; font-weight:700; text-decoration:none; }
+    .clear-btn:hover { background:#fecaca; }
+    canvas { display:block; width:100%; height:150px; background:#fff; border:1.5px dashed var(--black); border-radius:10px; box-shadow:none; touch-action:none; cursor:crosshair; }
+    .submit-wrap { display:flex; flex-direction:column; gap:10px; margin-top:8px; }
+    .submit-btn,.another-btn { background:var(--primary); color:var(--black); border:1.5px solid var(--black); border-radius:10px; padding:16px 24px; font-size:1.05rem; font-weight:800; }
+    .submit-btn { display:flex; align-items:center; justify-content:center; gap:10px; }
+    .submit-btn:disabled { background:#d5d9e0; cursor:not-allowed; }
+    .spinner { display:none; width:20px; height:20px; border:3px solid #fff; border-top-color:var(--black); border-radius:50%; animation:spin .75s linear infinite; }
+    .is-submitting .spinner { display:inline-block; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .submitting-status { display:none; text-align:center; font-size:.9rem; color:var(--muted); }
+    .submitting-status.is-visible { display:block; }
+    .error-banner { display:none; padding:14px; border:1.5px solid #991b1b; border-radius:8px; font-weight:600; background:#fee2e2; color:#991b1b; }
+    .success-screen { display:none; padding:40px 24px; text-align:center; }
+    .success-icon { display:inline-flex; align-items:center; justify-content:center; width:68px; height:68px; border-radius:50%; background:#dcfce7; color:#15803d; font-size:36px; }
+    .success-screen p { line-height:1.5; margin-bottom:24px; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
+  <header>
+    <div class="header-inner">
       <img src="badge.png" alt="Matthiola JFC Badge" />
-      <h1>MATTHIOLA MATCH SHEET</h1>
-      <p>Official Post-Match Submission</p>
-    </header>
+      <div>
+        <h1>MATTHIOLA MATCH SHEET</h1>
+        <p>Official post-match submission</p>
+      </div>
+    </div>
+  </header>
 
+  <div class="container">
     <div id="successScreen" class="success-screen">
       <div class="success-icon">✓</div>
       <h2>Form Submitted</h2>
@@ -220,107 +91,119 @@
     <form id="matchForm">
       <div id="errorBox" class="error-banner"></div>
 
-      <div class="row-2">
-        <div>
-          <label for="date">Match Date *</label>
-          <input type="date" id="date" required />
+      <h2 class="section first-section">Match details</h2>
+      <div class="section-card">
+        <div class="row-2">
+          <div>
+            <label for="date">Match date *</label>
+            <input type="date" id="date" required />
+          </div>
+          <div>
+            <label for="location">Location *</label>
+            <div class="loc-wrap">
+              <input type="text" id="location" placeholder="The Oaks" required />
+              <button type="button" class="quick-btn" onclick="document.getElementById('location').value='The Oaks'">Use The Oaks</button>
+            </div>
+          </div>
         </div>
+
         <div>
-          <label for="location">Location *</label>
-          <div class="loc-wrap">
-            <input type="text" id="location" placeholder="The Oaks" required />
-            <button type="button" class="quick-btn" onclick="document.getElementById('location').value='The Oaks'">Use The Oaks</button>
+          <label>Fixture type (select one) *</label>
+          <div class="checkbox-grid">
+            <label class="check-pill" for="isLeague">
+              <input type="checkbox" id="isLeague" name="isLeague" />
+              <span>League</span>
+            </label>
+            <label class="check-pill" for="isCup">
+              <input type="checkbox" id="isCup" name="isCup" />
+              <span>Cup</span>
+            </label>
           </div>
         </div>
       </div>
 
-      <!-- Fixture Type: League or Cup (mutually exclusive) -->
-      <div>
-        <label>Fixture Type (Select One) *</label>
-        <div class="checkbox-grid">
-          <label class="check-pill" for="isLeague">
-            <input type="checkbox" id="isLeague" name="isLeague" />
-            <span>League</span>
-          </label>
-          <label class="check-pill" for="isCup">
-            <input type="checkbox" id="isCup" name="isCup" />
-            <span>Cup</span>
-          </label>
-        </div>
-      </div>
-
-      <!-- Teams, Managers & Scores -->
+      <h2 class="section">Teams, managers & scores</h2>
       <div class="score-box">
-        <label style="margin-bottom:10px;">Teams, Managers & Scores *</label>
         <div class="teams-split">
           <div class="team-panel">
-            <div class="team-panel-title">Home Team</div>
-            <input type="text" id="homeTeam" placeholder="e.g. Matthiola" required />
-            <input type="text" id="homeManager" placeholder="Home Manager Name" required />
+            <div class="team-panel-title">Home team</div>
+            <input type="text" id="homeTeam" aria-label="Home team name" placeholder="Home team" required />
+            <input type="text" id="homeManager" aria-label="Home manager name" placeholder="Home Manager Name" required />
             <div class="score-input-row">
-              <span>Home Score</span>
-              <input type="number" id="homeScore" min="0" max="99" placeholder="0" required />
+              <div class="stepper-wrap">
+                <button type="button" class="step-btn" aria-label="Decrease home score" onclick="adjustScore('homeScore', -1)">−</button>
+                <input type="number" id="homeScore" aria-label="Home score" min="0" max="99" value="0" required />
+                <button type="button" class="step-btn" aria-label="Increase home score" onclick="adjustScore('homeScore', 1)">+</button>
+              </div>
             </div>
           </div>
 
           <div class="team-panel">
-            <div class="team-panel-title">Away Team</div>
-            <input type="text" id="awayTeam" placeholder="Away Team Name" required />
-            <input type="text" id="awayManager" placeholder="Away Manager Name" required />
+            <div class="team-panel-title">Away team</div>
+            <input type="text" id="awayTeam" aria-label="Away team name" placeholder="Away team" required />
+            <input type="text" id="awayManager" aria-label="Away manager name" placeholder="Away Manager Name" required />
             <div class="score-input-row">
-              <span>Away Score</span>
-              <input type="number" id="awayScore" min="0" max="99" placeholder="0" required />
+              <div class="stepper-wrap">
+                <button type="button" class="step-btn" aria-label="Decrease away score" onclick="adjustScore('awayScore', -1)">−</button>
+                <input type="number" id="awayScore" aria-label="Away score" min="0" max="99" value="0" required />
+                <button type="button" class="step-btn" aria-label="Increase away score" onclick="adjustScore('awayScore', 1)">+</button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-
-      <!-- Opposition Checks -->
-      <div class="opp-checks-box">
-        <label class="opp-check-row" for="oppositionIdCheck">
-          <input type="checkbox" id="oppositionIdCheck" name="oppositionIdCheck" />
-          <span>Opposition ID Check completed</span>
-        </label>
-        <label class="opp-check-row" for="oppositionMatchSheet">
-          <input type="checkbox" id="oppositionMatchSheet" name="oppositionMatchSheet" />
-          <span>Opposition have match sheet</span>
-        </label>
       </div>
 
       <!-- Conditional Cup Penalties (required when Cup is ticked) -->
       <div id="cupPenaltiesGroup" class="cup-pens-box">
-        <div class="box-title">Cup Penalties *</div>
+        <div class="box-title">Cup penalties *</div>
         <div class="row-2">
           <div>
-            <label for="homePens">Home Penalties *</label>
+            <label for="homePens">Home penalties *</label>
             <input type="number" id="homePens" name="homePens" min="0" max="99" step="1" placeholder="0" />
           </div>
           <div>
-            <label for="awayPens">Away Penalties *</label>
+            <label for="awayPens">Away penalties *</label>
             <input type="number" id="awayPens" name="awayPens" min="0" max="99" step="1" placeholder="0" />
           </div>
         </div>
       </div>
 
-      <!-- Referee Details & Ref Paid -->
-      <div class="row-2">
-        <div>
-          <label for="refName">Referee Name *</label>
-          <input type="text" id="refName" placeholder="Enter referee's full name" required />
-        </div>
-        <div>
-          <label class="check-pill" for="refPaid" style="height: 48px;">
-            <input type="checkbox" id="refPaid" name="refPaid" />
-            <span>Referee Paid</span>
+      <h2 class="section">Opposition checks</h2>
+      <div class="section-card">
+        <div class="opp-checks-box">
+          <label class="opp-check-row" for="oppositionIdCheck">
+            <input type="checkbox" id="oppositionIdCheck" name="oppositionIdCheck" />
+            <span>Opposition ID Check completed</span>
+          </label>
+          <label class="opp-check-row" for="oppositionMatchSheet">
+            <input type="checkbox" id="oppositionMatchSheet" name="oppositionMatchSheet" />
+            <span>Opposition have match sheet</span>
           </label>
         </div>
       </div>
 
-      <div>
-        <label for="refComments">Referee Comments</label>
-        <textarea id="refComments" rows="3" placeholder="Sportsmanship, cautions, pitch notes, or 'None'"></textarea>
+      <h2 class="section">Referee</h2>
+      <div class="section-card">
+        <div class="row-2">
+          <div>
+            <label for="refName">Referee name *</label>
+            <input type="text" id="refName" placeholder="Enter referee's full name" required />
+          </div>
+          <div>
+            <label class="check-pill" for="refPaid">
+              <input type="checkbox" id="refPaid" name="refPaid" />
+              <span>Referee paid</span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label for="refComments">Referee Comments</label>
+          <textarea id="refComments" rows="3" placeholder="Sportsmanship, cautions, pitch notes, or 'None'"></textarea>
+        </div>
       </div>
 
+      <h2 class="section">Signatures</h2>
       <div class="sig-card">
         <div class="sig-header">
           <span>Home Manager Signature *</span>
@@ -361,6 +244,8 @@
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyUA0sXjF7Q6hu14c9EH7VNzz9JZrSY927wgxj5LUQFMPSFDNya0PIB62S-k01mrSsRgA/exec';
 
     const dateInput = document.getElementById('date');
+    const homeScoreInput = document.getElementById('homeScore');
+    const awayScoreInput = document.getElementById('awayScore');
     const isLeagueCheckbox = document.getElementById('isLeague');
     const isCupCheckbox = document.getElementById('isCup');
     const cupPenaltiesGroup = document.getElementById('cupPenaltiesGroup');
@@ -369,6 +254,16 @@
     const submitBtn = document.getElementById('submitBtn');
     const submitBtnText = document.getElementById('submitBtnText');
     const submittingStatus = document.getElementById('submittingStatus');
+
+    function adjustScore(inputId, delta) {
+      const input = document.getElementById(inputId);
+      const min = Number(input.min) || 0;
+      const max = Number(input.max) || 99;
+      const current = parseInt(input.value, 10);
+      const base = Number.isNaN(current) ? 0 : current;
+      const next = Math.min(max, Math.max(min, base + delta));
+      input.value = String(next);
+    }
 
     function getLocalTodayString() {
       const now = new Date();
@@ -502,6 +397,8 @@
     function resetForNewMatch() {
       document.getElementById('matchForm').reset();
       dateInput.value = getLocalTodayString();
+      homeScoreInput.value = '0';
+      awayScoreInput.value = '0';
       syncCupPenaltiesVisibility();
       setSubmittingState(false);
       document.getElementById('errorBox').style.display = 'none';
