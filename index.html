@@ -33,7 +33,7 @@
     button { cursor:pointer; color:var(--black); }
     .loc-wrap { display:flex; gap:8px; }
     .quick-btn { flex:none; padding:0 12px; font-weight:600; background:var(--panel); border:1.5px solid var(--black); border-radius:8px; }
-    .section-card { display:flex; flex-direction:column; gap:14px; background:#f8fafc; border:1.5px solid var(--black); border-radius:12px; padding:14px; }
+    .section-card,.teams-container { display:flex; flex-direction:column; gap:14px; background:#f8fafc; border:1.5px solid var(--black); border-radius:12px; padding:14px; }
     .check-pill,.opp-check-row { display:flex; align-items:center; gap:10px; margin:0; min-height:48px; padding:10px 14px; background:#fff; border:1.5px solid var(--black); border-radius:8px; cursor:pointer; user-select:none; }
     .check-pill:has(input:checked),.opp-check-row:has(input:checked) { background:var(--tint); border-color:var(--black); box-shadow:inset 0 0 0 1px var(--black); }
     input[type=checkbox] { width:22px; height:22px; margin:0; flex:none; accent-color:var(--black); }
@@ -53,7 +53,7 @@
     .sig-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-weight:700; font-size:.95rem; color:var(--black); }
     .clear-btn { background:#fee2e2; color:#dc2626; border:1.5px solid var(--black); border-radius:8px; padding:6px 14px; font-size:.85rem; font-weight:700; text-decoration:none; }
     .clear-btn:hover { background:#fecaca; }
-    canvas { display:block; width:100%; height:150px; background:#fff; border:1.5px dashed var(--black); border-radius:10px; box-shadow:none; touch-action:none; cursor:crosshair; }
+    canvas { display:block; width:100%; height:150px; background:#ffffff !important; color-scheme:light; border:1.5px dashed var(--black); border-radius:10px; box-shadow:none; touch-action:none; cursor:crosshair; }
     .submit-wrap { display:flex; flex-direction:column; gap:10px; margin-top:8px; }
     .submit-btn,.another-btn { background:var(--primary); color:var(--black); border:1.5px solid var(--black); border-radius:10px; padding:16px 24px; font-size:1.05rem; font-weight:800; }
     .submit-btn { display:flex; align-items:center; justify-content:center; gap:10px; }
@@ -123,11 +123,11 @@
       </div>
 
       <h2 class="section">Teams, managers & scores</h2>
-      <div class="score-box">
+      <div class="teams-container">
         <div class="teams-split">
           <div class="team-panel">
-            <div class="team-panel-title">Home team</div>
-            <input type="text" id="homeTeam" aria-label="Home team name" placeholder="Home team" required />
+            <div class="team-panel-title">Home Team</div>
+            <input type="text" id="homeTeam" aria-label="Home team name" placeholder="Team Name" required />
             <input type="text" id="homeManager" aria-label="Home manager name" placeholder="Home Manager Name" required />
             <div class="score-input-row">
               <div class="stepper-wrap">
@@ -139,8 +139,8 @@
           </div>
 
           <div class="team-panel">
-            <div class="team-panel-title">Away team</div>
-            <input type="text" id="awayTeam" aria-label="Away team name" placeholder="Away team" required />
+            <div class="team-panel-title">Away Team</div>
+            <input type="text" id="awayTeam" aria-label="Away team name" placeholder="Team Name" required />
             <input type="text" id="awayManager" aria-label="Away manager name" placeholder="Away Manager Name" required />
             <div class="score-input-row">
               <div class="stepper-wrap">
